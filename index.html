@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ORINNX1 · NODE CONSOLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#070a07; --bg2:#0a0e09; --panel:#0e120c; --panel-hi:#121710;
+  --hair:rgba(150,180,110,.14); --hair-soft:rgba(150,180,110,.07);
+  --ink:#e9efdd; --ink-dim:#8a9a76; --ink-faint:#56624a;
+  --signal:#c8fa3c; --signal-deep:#92c400; --cyan:#4fe0d6; --amber:#ffb23e; --coral:#ff5d52;
+  --grid:rgba(140,180,90,.045);
+  --font-d:'Chakra Petch',sans-serif; --font-m:'Space Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-m);-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;min-height:100vh}
+
+/* ambient layers */
+.bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bg-glow{background:radial-gradient(1200px 700px at 20% -10%,rgba(146,196,0,.10),transparent 60%),radial-gradient(900px 600px at 95% 0%,rgba(79,224,214,.06),transparent 55%),radial-gradient(1000px 800px at 50% 120%,rgba(146,196,0,.05),transparent 60%)}
+.bg-grid{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse 130% 100% at 50% 18%,#000 60%,transparent 100%)}
+.bg-scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.5}
+.bg-grain{opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bg-vignette{box-shadow:inset 0 0 320px 60px rgba(0,0,0,.9)}
+.sweep{position:fixed;left:0;right:0;height:160px;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(200,250,60,.05) 45%,rgba(200,250,60,.09) 50%,rgba(200,250,60,.05) 55%,transparent);animation:sweep 11s linear infinite}
+@keyframes sweep{0%{transform:translateY(-200px)}100%{transform:translateY(140vh)}}
+
+.shell{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:26px 26px 60px}
+.ruler{height:14px;position:relative;background:repeating-linear-gradient(90deg,var(--hair) 0 1px,transparent 1px 13px);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);margin-bottom:14px}
+.ruler::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--hair)}
+
+/* header */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-bottom:16px;border-bottom:1px solid var(--hair);margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:7px}
+.kicker{font-family:var(--font-d);font-weight:500;font-size:11px;letter-spacing:.42em;color:var(--ink-dim);text-transform:uppercase;display:flex;align-items:center;gap:11px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 0 rgba(200,250,60,.6);animation:pulse 2.1s ease-out infinite;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,250,60,.55)}70%{box-shadow:0 0 0 9px rgba(200,250,60,0)}100%{box-shadow:0 0 0 0 rgba(200,250,60,0)}}
+h1{font-family:var(--font-d);font-weight:700;font-size:clamp(30px,5.4vw,58px);line-height:.92;letter-spacing:.01em;color:var(--ink);text-shadow:0 0 32px rgba(200,250,60,.18)}
+h1 b{color:var(--signal)}
+.sub{font-size:12px;color:var(--ink-dim);letter-spacing:.06em;margin-top:2px}
+.head-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
+.clock{font-family:var(--font-d);font-weight:600;font-size:clamp(22px,3.6vw,34px);color:var(--ink);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.clock span{color:var(--signal)}
+.head-meta{font-size:11px;color:var(--ink-dim);letter-spacing:.08em}
+.head-meta b{color:var(--cyan);font-weight:400}
+.rec{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-d);font-size:10px;letter-spacing:.34em;color:var(--coral);text-transform:uppercase}
+.rec i{width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 8px var(--coral);animation:blink 1.3s steps(1) infinite}
+.rec.live{color:var(--signal)}.rec.live i{background:var(--signal);box-shadow:0 0 8px var(--signal)}
+.rec.sim{color:var(--amber)}.rec.sim i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.rec.off{color:var(--ink-faint)}.rec.off i{background:var(--ink-faint);box-shadow:none;animation:none}
+.reboot-btn{font-family:var(--font-d);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:7px 13px;cursor:pointer;background:rgba(255,93,82,.08);border:1px solid rgba(255,93,82,.4);color:var(--coral);transition:.14s}
+.reboot-btn:hover{background:var(--coral);color:#140605}
+@keyframes blink{50%{opacity:.18}}
+
+/* layout primitives */
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.panel{position:relative;background:linear-gradient(180deg,var(--panel-hi),var(--panel));border:1px solid var(--hair);padding:18px 20px 17px;opacity:0;transform:translateY(14px);animation:boot .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes boot{to{opacity:1;transform:none}}
+.panel::before,.panel::after{content:"";position:absolute;width:13px;height:13px;pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-top:2px solid var(--signal);border-left:2px solid var(--signal)}
+.panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--signal);border-right:2px solid var(--signal)}
+.panel.warn::before,.panel.warn::after{border-color:var(--amber)}
+.panel.access::before,.panel.access::after{border-color:var(--cyan)}
+
+.p-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.p-title{font-family:var(--font-d);font-weight:600;font-size:12px;letter-spacing:.28em;color:var(--ink-dim);text-transform:uppercase}
+.p-title em{color:var(--signal);font-style:normal}
+.p-tag{font-size:10px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase}
+.p-tag.ok{color:var(--signal)} .p-tag.warn{color:var(--amber)} .p-tag.cy{color:var(--cyan)}
+
+/* ===== BRIEFING ===== */
+.brief{display:grid;grid-template-columns:1.05fr 1fr;gap:30px}
+.brief-desc p{font-size:13px;line-height:1.75;color:var(--ink-dim);margin-bottom:12px}
+.brief-desc p b{color:var(--ink);font-weight:400}
+.brief-desc p .hl{color:var(--signal)}
+.roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.role{font-family:var(--font-d);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);border:1px solid rgba(200,250,60,.3);padding:5px 10px;background:rgba(200,250,60,.05)}
+.role.cy{color:var(--cyan);border-color:rgba(79,224,214,.3);background:rgba(79,224,214,.05)}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-content:start}
+.si{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--hair-soft)}
+.si .k{font-size:10px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase;white-space:nowrap}
+.si .v{font-size:12px;color:var(--ink);text-align:right;font-weight:700}
+.si .v.sig{color:var(--signal)} .si .v.cy{color:var(--cyan)}
+
+/* ===== ACCESS ===== */
+.acc-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.cmd-col{display:flex;flex-direction:column;gap:10px}
+.cmd{position:relative;background:#080b07;border:1px solid var(--hair-soft);padding:12px 14px}
+.cmd .lab{font-size:9px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:6px}
+.cmd code{display:block;font-family:var(--font-m);font-size:13px;color:var(--signal);word-break:break-all;padding-right:64px;line-height:1.5}
+.cmd code .mut{color:var(--ink-faint)}
+.cmd .hint{font-size:10px;color:var(--ink-dim);margin-top:6px;letter-spacing:.03em}
+.copy{position:absolute;top:10px;right:10px;font-family:var(--font-d);font-size:9px;letter-spacing:.14em;color:var(--cyan);background:rgba(79,224,214,.07);border:1px solid rgba(79,224,214,.3);padding:5px 9px;cursor:pointer;text-transform:uppercase;transition:.15s}
+.copy:hover{background:var(--cyan);color:#04130f}
+.copy.done{background:var(--signal);border-color:var(--signal);color:#0a0d08}
+.acc-right{display:flex;flex-direction:column;gap:12px}
+.fp{background:#080b07;border:1px solid var(--hair-soft);padding:12px 14px}
+.fp .lab{font-size:9px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:6px}
+.fp .val{font-size:11px;color:var(--amber);word-break:break-all;line-height:1.6}
+.fp .meta{font-size:10px;color:var(--ink-dim);margin-top:6px}
+.endpoints{display:flex;flex-direction:column;gap:0;flex:1}
+.ep{display:flex;align-items:center;gap:11px;padding:8px 2px;border-bottom:1px solid var(--hair-soft);text-decoration:none}
+.ep:last-child{border-bottom:0}
+.ep i{width:7px;height:7px;border-radius:50%;background:var(--signal);flex:none;box-shadow:0 0 7px rgba(200,250,60,.6)}
+.ep i.cy{background:var(--cyan);box-shadow:0 0 7px rgba(79,224,214,.6)}
+.ep i.am{background:var(--amber);box-shadow:0 0 7px rgba(255,178,62,.6)}
+.ep .nm{font-family:var(--font-d);font-size:12px;color:var(--ink);letter-spacing:.04em;flex:none;width:118px}
+.ep .ad{font-size:11px;color:var(--ink-dim);flex:1}
+.ep .go{font-size:9px;letter-spacing:.12em;color:var(--cyan)}
+a.ep:hover .ad{color:var(--cyan)} a.ep:hover .nm{color:var(--cyan)}
+
+/* ===== POWER BADGE ===== */
+.pwr{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(200,250,60,.4);background:rgba(200,250,60,.06);padding:7px 13px}
+.pwr .pbolt{color:var(--amber);font-size:14px;line-height:1;filter:drop-shadow(0 0 5px rgba(255,178,62,.6))}
+.pwr .ptxt{font-family:var(--font-d);font-size:10px;letter-spacing:.22em;color:var(--ink-dim)}
+.pwr b{font-family:var(--font-d);font-size:15px;letter-spacing:.1em;color:var(--signal);font-weight:700}
+.pwr .pmd{font-size:9px;letter-spacing:.12em;color:var(--ink-faint);border-left:1px solid var(--hair);padding-left:9px}
+
+/* ===== VISION BACKENDS / CONTROL ===== */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.svc-card{position:relative;border:1px solid var(--hair-soft);background:#080b07;padding:15px 15px 16px;display:flex;flex-direction:column;gap:10px;transition:.2s;overflow:hidden}
+.svc-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ink-faint);transition:.2s}
+.svc-card.running::before{background:var(--signal);box-shadow:0 0 12px rgba(200,250,60,.5)}
+.svc-card.running{border-color:rgba(200,250,60,.22);background:linear-gradient(180deg,rgba(200,250,60,.04),#080b07)}
+.svc-top{display:flex;justify-content:space-between;align-items:center}
+.svc-stat{display:flex;align-items:center;gap:8px}
+.led{width:8px;height:8px;border-radius:50%;background:var(--ink-faint);flex:none}
+.svc-card.running .led{background:var(--signal);box-shadow:0 0 9px var(--signal);animation:pulse 2.1s ease-out infinite}
+.svc-stat .st{font-family:var(--font-d);font-size:10px;letter-spacing:.16em;color:var(--ink-dim)}
+.svc-card.running .svc-stat .st{color:var(--signal)}
+.svc-name{font-family:var(--font-d);font-weight:700;font-size:19px;color:var(--ink);letter-spacing:.02em}
+.svc-desc{font-size:11px;color:var(--ink-dim);line-height:1.5;min-height:32px}
+.svc-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:var(--ink-faint);letter-spacing:.04em;border-top:1px solid var(--hair-soft);padding-top:9px}
+.svc-meta a{color:var(--cyan);text-decoration:none;flex:none}
+.svc-meta a.dead{color:var(--ink-faint)}
+.svc-meta a:not(.dead):hover{text-decoration:underline}
+.svc-meta .um{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svc-actions{display:flex;gap:8px}
+.svc-set{flex:1;font-family:var(--font-d);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:9px;cursor:pointer;background:rgba(79,224,214,.06);border:1px solid rgba(79,224,214,.3);color:var(--cyan);transition:.14s}
+.svc-set:hover{background:var(--cyan);color:#04130f}
+.svc-set.active{background:rgba(200,250,60,.12);border-color:var(--signal);color:var(--signal);cursor:default}
+.toggle{position:relative;display:inline-block;width:42px;height:22px;cursor:pointer;flex:none}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.track{position:absolute;inset:0;background:#1a2014;border:1px solid var(--hair);transition:.2s}
+.track::before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:var(--ink-faint);transition:.2s}
+.toggle input:checked + .track{background:rgba(200,250,60,.18);border-color:var(--signal)}
+.toggle input:checked + .track::before{transform:translateX(20px);background:var(--signal);box-shadow:0 0 8px var(--signal)}
+.svc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:10px;color:var(--ink-faint);letter-spacing:.06em;flex-wrap:wrap;gap:8px}
+.svc-foot .sim{color:var(--amber);border:1px solid rgba(255,178,62,.3);padding:4px 9px;letter-spacing:.1em}
+.svc-foot b{color:var(--ink-dim)}
+@media(max-width:760px){.svc-grid{grid-template-columns:1fr}}
+
+/* ===== POWER PROFILE ===== */
+.pm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pm-tile{position:relative;border:1px solid var(--hair-soft);background:#080b07;padding:14px 14px 13px;cursor:pointer;display:flex;flex-direction:column;gap:9px;transition:.18s;overflow:hidden}
+.pm-tile:hover{border-color:rgba(150,180,110,.32)}
+.pm-tile.active{cursor:default;border-color:rgba(200,250,60,.4);background:linear-gradient(180deg,rgba(200,250,60,.05),#080b07)}
+.pm-top{display:flex;justify-content:space-between;align-items:baseline}
+.pm-name{font-family:var(--font-d);font-weight:700;font-size:23px;color:var(--ink);letter-spacing:.03em}
+.pm-tile.active .pm-name{color:var(--signal)}
+.pm-watt{font-family:var(--font-d);font-size:10px;letter-spacing:.12em;color:var(--ink-faint)}
+.pm-spec{font-size:10.5px;color:var(--ink-dim);line-height:1.5;min-height:31px}
+.pm-bar{height:5px;background:#11160d;border:1px solid var(--hair-soft);position:relative;overflow:hidden}
+.pm-bar i{position:absolute;left:0;top:0;bottom:0;display:block;box-shadow:0 0 8px currentColor}
+.pm-act{font-family:var(--font-d);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:7px;text-align:center;border:1px solid rgba(79,224,214,.3);color:var(--cyan);background:rgba(79,224,214,.06);transition:.14s}
+.pm-tile:hover .pm-act:not(.cur){background:var(--cyan);color:#04130f}
+.pm-act.cur{border-color:var(--signal);color:var(--signal);background:rgba(200,250,60,.1)}
+.pm-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:10px;color:var(--ink-faint);letter-spacing:.06em;flex-wrap:wrap;gap:8px}
+.pm-foot .sim{color:var(--amber);border:1px solid rgba(255,178,62,.3);padding:4px 9px;letter-spacing:.1em}
+.pm-foot b{color:var(--ink-dim)}
+@media(max-width:760px){.pm-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== telemetry grid spans ===== */
+.p-load{grid-column:span 7}.p-therm{grid-column:span 5}
+.p-cpu{grid-column:span 4}.p-mem{grid-column:span 4}.p-store{grid-column:span 4}
+.p-net{grid-column:span 8}.p-cam{grid-column:span 4}
+
+/* LOAD */
+.load-grid{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+.load-big{display:flex;flex-direction:column;gap:4px}
+.load-num{font-family:var(--font-d);font-weight:700;font-size:clamp(50px,8vw,84px);line-height:.86;color:var(--amber);font-variant-numeric:tabular-nums;text-shadow:0 0 40px rgba(255,178,62,.25)}
+.load-num.crit{color:var(--coral);text-shadow:0 0 40px rgba(255,93,82,.3)}
+.load-cap{font-size:11px;letter-spacing:.14em;color:var(--ink-dim)}
+.load-cap b{color:var(--coral)}
+.load-side{flex:1;min-width:200px;display:flex;flex-direction:column;gap:13px}
+.bus{position:relative;height:30px;background:#0a0d08;border:1px solid var(--hair-soft);overflow:hidden}
+.bus-fill{position:absolute;inset:0 100% 0 0;background:linear-gradient(90deg,var(--signal-deep),var(--signal) 60%,var(--amber) 82%,var(--coral));transition:right .8s cubic-bezier(.3,.8,.3,1)}
+.bus-mark{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.5}
+.bus-mark span{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--ink-dim);letter-spacing:.1em;white-space:nowrap}
+.bus-mark.online{background:var(--cyan);opacity:.9}.bus-mark.online span{color:var(--cyan)}
+.avgs{display:flex;gap:10px}
+.avg{flex:1;border:1px solid var(--hair-soft);padding:8px 10px;background:#0a0d08}
+.avg .l{font-size:9px;letter-spacing:.16em;color:var(--ink-faint)}
+.avg .v{font-family:var(--font-d);font-weight:600;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+
+/* CPU */
+.cores{display:flex;gap:7px;align-items:flex-end;height:118px}
+.core{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:100%}
+.core-bar{position:relative;flex:1;background:#0a0d08;border:1px solid var(--hair-soft);overflow:hidden;display:flex;align-items:flex-end}
+.core-fill{width:100%;height:6%;background:linear-gradient(0deg,var(--signal-deep),var(--signal));transition:height .35s cubic-bezier(.3,.8,.3,1);box-shadow:0 0 14px rgba(200,250,60,.4)}
+.core.park .core-fill{background:#2a3320;box-shadow:none}
+.core-id{font-size:9px;text-align:center;color:var(--ink-faint)}
+.core .freq{font-size:8px;text-align:center;color:var(--ink-faint)}
+.core.active .core-id{color:var(--signal)}
+.cpu-foot{display:flex;justify-content:space-between;margin-top:13px;font-size:10px;color:var(--ink-dim);letter-spacing:.08em}
+
+/* MEM */
+.mem-wrap{display:flex;gap:18px;align-items:center}
+.ring{position:relative;width:116px;height:116px;border-radius:50%;flex:none;background:conic-gradient(var(--signal) 0deg,#161c11 0deg);transition:background 1s cubic-bezier(.3,.8,.3,1)}
+.ring::after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--panel);border:1px solid var(--hair-soft)}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.ring-c .pct{font-family:var(--font-d);font-weight:700;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ring-c .lab{font-size:8px;letter-spacing:.2em;color:var(--ink-faint);margin-top:1px}
+.mem-stats{flex:1;display:flex;flex-direction:column;gap:9px}
+.mstat{display:flex;justify-content:space-between;font-size:11px;border-bottom:1px solid var(--hair-soft);padding-bottom:7px}
+.mstat .k{color:var(--ink-dim);letter-spacing:.08em}.mstat .v{color:var(--ink);font-weight:700}.mstat .v.cy{color:var(--cyan)}
+
+/* bars / storage */
+.bar{position:relative;height:14px;background:#0a0d08;border:1px solid var(--hair-soft);overflow:hidden;margin:6px 0}
+.bar-fill{position:absolute;inset:0 100% 0 0;background:linear-gradient(90deg,var(--cyan),#7af0e8);transition:right .9s cubic-bezier(.3,.8,.3,1)}
+.bar-fill.sig{background:linear-gradient(90deg,var(--signal-deep),var(--signal))}
+.row{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-dim);letter-spacing:.06em}
+.row b{color:var(--ink);font-weight:700}
+.store-big{font-family:var(--font-d);font-weight:700;font-size:34px;color:var(--cyan);margin-top:8px}
+.store-big small{font-size:13px;color:var(--ink-dim);font-family:var(--font-m);font-weight:400}
+
+/* thermal */
+.therm-list{display:flex;flex-direction:column;gap:9px}
+.tz{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:10px}
+.tz .name{font-size:10px;color:var(--ink-dim);letter-spacing:.08em}.tz.hi .name{color:var(--signal)}
+.tz-track{position:relative;height:9px;background:#0a0d08;border:1px solid var(--hair-soft);overflow:hidden}
+.tz-fill{position:absolute;inset:0 100% 0 0;background:linear-gradient(90deg,#3fae6a,var(--signal));transition:right .9s ease}
+.tz-throt{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--coral);left:95%}
+.tz .deg{font-size:12px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.therm-note{margin-top:13px;font-size:10px;color:var(--ink-dim);letter-spacing:.06em;display:flex;justify-content:space-between}
+.therm-note b{color:var(--signal)}
+
+/* network */
+.net-top{display:flex;gap:26px;margin-bottom:12px;flex-wrap:wrap}
+.net-read{display:flex;flex-direction:column;gap:1px}
+.net-read .dir{font-size:10px;letter-spacing:.2em;color:var(--ink-faint);display:flex;align-items:center;gap:6px}
+.net-read .val{font-family:var(--font-d);font-weight:700;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.net-read .val small{font-size:13px;font-family:var(--font-m);font-weight:400;color:var(--ink-dim)}
+.net-read.dn .val{color:var(--cyan)}.net-read.dn .dir i{color:var(--cyan)}
+.net-read.up .val{color:var(--signal)}.net-read.up .dir i{color:var(--signal)}
+.net-spec{margin-left:auto;text-align:right;font-size:10px;color:var(--ink-dim);letter-spacing:.07em;line-height:1.7}
+.net-spec b{color:var(--ink)}
+#netcanvas{width:100%;height:140px;display:block;border:1px solid var(--hair-soft);background:#080b07}
+.net-foot{display:flex;justify-content:space-between;margin-top:9px;font-size:10px;color:var(--ink-faint);letter-spacing:.08em}
+
+/* camera */
+.cam-view{position:relative;height:118px;border:1px solid var(--hair-soft);background:radial-gradient(120% 120% at 50% 40%,rgba(79,224,214,.06),transparent 70%),#080b07;overflow:hidden;margin-bottom:13px}
+.cam-view::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px)}
+.cross{position:absolute;top:50%;left:50%;width:26px;height:26px;transform:translate(-50%,-50%)}
+.cross::before,.cross::after{content:"";position:absolute;background:var(--cyan);opacity:.7}
+.cross::before{left:50%;top:0;bottom:0;width:1px;transform:translateX(-.5px)}.cross::after{top:50%;left:0;right:0;height:1px;transform:translateY(-.5px)}
+.cam-cnr{position:absolute;width:14px;height:14px;border:1px solid var(--cyan);opacity:.55}
+.cam-cnr.tl{top:8px;left:8px;border-right:0;border-bottom:0}.cam-cnr.tr{top:8px;right:8px;border-left:0;border-bottom:0}
+.cam-cnr.bl{bottom:8px;left:8px;border-right:0;border-top:0}.cam-cnr.br{bottom:8px;right:8px;border-left:0;border-top:0}
+.cam-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.6;animation:camscan 3.4s linear infinite}
+@keyframes camscan{0%{top:-2px}100%{top:118px}}
+.cam-badge{position:absolute;top:8px;right:30px;font-size:9px;letter-spacing:.18em;color:var(--amber);display:flex;align-items:center;gap:5px}
+.cam-badge i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 6px var(--amber);animation:blink 1.6s steps(1) infinite}
+.cam-rows{display:flex;flex-direction:column;gap:7px}
+
+/* ===== FILESYSTEM BROWSER ===== */
+.fs-quick{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.qchip{font-family:var(--font-m);font-size:10px;color:var(--cyan);border:1px solid rgba(79,224,214,.25);background:rgba(79,224,214,.05);padding:5px 9px;cursor:pointer;letter-spacing:.02em;transition:.13s}
+.qchip:hover{background:var(--cyan);color:#04130f}
+.fs-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+.fs-browser{font-family:var(--font-m);font-size:12px;line-height:1.2;max-height:460px;overflow:auto;border:1px solid var(--hair-soft);background:#080b07;padding:10px 10px 12px}
+.fs-browser::-webkit-scrollbar{width:9px;height:9px}
+.fs-browser::-webkit-scrollbar-track{background:#0a0d08}
+.fs-browser::-webkit-scrollbar-thumb{background:rgba(150,180,110,.22);border:2px solid #080b07}
+.fs-browser::-webkit-scrollbar-thumb:hover{background:rgba(200,250,60,.4)}
+.rn{display:flex;align-items:center;gap:10px;padding:6px 9px;cursor:pointer;white-space:nowrap;border:1px solid transparent;border-radius:2px;user-select:none;transition:background .12s}
+.rn:hover{background:rgba(200,250,60,.06)}
+.rn.sel{background:rgba(79,224,214,.1);border-color:rgba(79,224,214,.35)}
+.chev{width:12px;flex:none;color:var(--signal);opacity:.85;transition:transform .15s;font-size:10px;text-align:center;line-height:1}
+.rn.open>.chev{transform:rotate(90deg)}
+.rn.leaf .chev{visibility:hidden}
+.rn .nm{flex:1;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.rn.dir .nm{color:#dfeccb}
+.rn.dir .nm .sl{color:var(--signal);opacity:.6}
+.rn.file .nm{color:var(--ink-dim)}
+.rn.hid .nm{opacity:.5}
+.rn.hid.dir .nm{opacity:.62}
+.tag{font-size:8px;letter-spacing:.1em;color:var(--signal);border:1px solid rgba(200,250,60,.35);padding:1px 5px;flex:none}
+.tag.hl{color:var(--coral);border-color:rgba(255,93,82,.4)}
+.szc{font-size:10px;color:var(--ink-faint);flex:none;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.kids{display:none;margin-left:15px;border-left:1px solid var(--hair-soft);padding-left:4px}
+.kids.open{display:block}
+
+.fs-detail{border:1px solid var(--hair-soft);background:#080b07;padding:18px;align-self:start;min-height:210px}
+.det-ic{font-size:30px;line-height:1;color:var(--signal);margin-bottom:9px}
+.det-name{font-family:var(--font-d);font-weight:600;font-size:18px;color:var(--ink);word-break:break-all;line-height:1.18}
+.det-badge{display:inline-block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(79,224,214,.3);padding:3px 8px;margin-top:9px}
+.det-rows{margin-top:15px}
+.det-r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--hair-soft);font-size:11px}
+.det-r .k{color:var(--ink-faint);letter-spacing:.1em}
+.det-r .v{color:var(--ink);text-align:right;word-break:break-all}
+.det-path{margin-top:15px}
+.det-path .lab{font-size:9px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:6px}
+.det-pf{font-size:11px;color:var(--signal);word-break:break-all;background:#0c0f0a;border:1px solid var(--hair-soft);padding:9px 38px 9px 11px;cursor:pointer;position:relative}
+.det-pf:hover{border-color:var(--cyan)}
+.det-pf::after{content:'⧉';position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--cyan)}
+.det-cmd{margin-top:9px;font-size:10px;color:var(--ink-dim);line-height:1.6}
+.det-cmd code{color:var(--cyan)}
+.det-empty{color:var(--ink-faint);font-size:11px;letter-spacing:.04em;line-height:1.7}
+
+/* system strip */
+.sys{display:flex;flex-wrap:wrap;gap:0}
+.chip{flex:1;min-width:120px;padding:4px 16px;border-left:1px solid var(--hair-soft)}
+.chip:first-child{border-left:0;padding-left:0}
+.chip .k{font-size:9px;letter-spacing:.16em;color:var(--ink-faint)}
+.chip .v{font-family:var(--font-d);font-weight:600;font-size:14px;color:var(--ink);margin-top:3px}
+.chip .v.sig{color:var(--signal)}.chip .v.cy{color:var(--cyan)}
+
+.flick{animation:fl .25s ease}
+@keyframes fl{0%{opacity:.35}100%{opacity:1}}
+.foot-note{margin-top:22px;text-align:center;font-size:10px;color:var(--ink-faint);letter-spacing:.16em}
+.foot-note b{color:var(--ink-dim)}
+
+/* toast */
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);z-index:30;background:var(--signal);color:#0a0d08;font-family:var(--font-d);font-weight:600;font-size:12px;letter-spacing:.1em;padding:11px 22px;opacity:0;transition:.25s;pointer-events:none;text-transform:uppercase}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* auth modal */
+.modal-bg{position:fixed;inset:0;background:rgba(4,7,4,.84);z-index:40;display:none;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{position:relative;width:min(440px,92vw);background:linear-gradient(180deg,var(--panel-hi),var(--panel));border:1px solid var(--cyan);padding:26px 24px 20px}
+.modal::before,.modal::after{content:"";position:absolute;width:14px;height:14px}
+.modal::before{top:-1px;left:-1px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.modal::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.modal h3{font-family:var(--font-d);font-weight:600;font-size:17px;color:var(--ink);letter-spacing:.04em;margin-bottom:9px}
+.modal h3 b{color:var(--cyan)}
+.modal p{font-size:11.5px;color:var(--ink-dim);line-height:1.65;margin-bottom:16px}
+.modal p code{color:var(--signal);font-size:10.5px}
+.modal input{width:100%;background:#080b07;border:1px solid var(--hair);color:var(--signal);font-family:var(--font-m);font-size:15px;padding:12px 13px;letter-spacing:.18em}
+.modal input::placeholder{color:var(--ink-faint);letter-spacing:.06em}
+.modal input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 1px rgba(79,224,214,.3)}
+.modal .err{color:var(--coral);font-size:10px;margin-top:9px;min-height:13px;letter-spacing:.04em}
+.modal-row{display:flex;gap:10px;margin-top:6px}
+.modal-btn{flex:1;font-family:var(--font-d);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:12px;cursor:pointer;border:1px solid var(--hair);background:#0a0d08;color:var(--ink-dim);transition:.14s}
+.modal-btn:hover{border-color:var(--ink-dim);color:var(--ink)}
+.modal-btn.go{border-color:var(--cyan);color:var(--cyan);background:rgba(79,224,214,.08)}
+.modal-btn.go:hover{background:var(--cyan);color:#04130f}
+.modal .locknote{font-size:9px;color:var(--ink-faint);margin-top:13px;letter-spacing:.04em;line-height:1.5}
+
+/* responsive */
+@media(max-width:980px){
+  .brief,.acc-grid,.fs-grid{grid-template-columns:1fr}
+  .p-load,.p-therm,.p-cpu,.p-mem,.p-store,.p-net,.p-cam{grid-column:span 12}
+}
+@media(min-width:981px) and (max-width:1180px){
+  .p-load,.p-therm,.p-net,.p-cam{grid-column:span 12}
+  .p-cpu,.p-mem,.p-store{grid-column:span 4}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer bg-glow"></div><div class="bg-layer bg-grid"></div>
+<div class="bg-layer bg-scan"></div><div class="bg-layer bg-grain"></div>
+<div class="bg-layer bg-vignette"></div><div class="sweep"></div>
+
+<div class="shell">
+  <div class="ruler"></div>
+
+  <!-- HEADER -->
+  <header class="head">
+    <div class="brand">
+      <div class="kicker"><span class="dot"></span>Edge Compute Node · Online</div>
+      <h1>ORINNX1<b>·</b>DESKTOP</h1>
+      <div class="sub">NVIDIA JETSON ORIN NX 16GB &nbsp;/&nbsp; SEEED reCOMPUTER INDUSTRIAL &nbsp;/&nbsp; TEGRA T234</div>
+    </div>
+    <div class="head-right">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="head-meta">UPTIME <b id="uptime">3d 23h 10m</b> &nbsp;·&nbsp; 192.168.1.180/24</div>
+      <div class="pwr"><span class="pbolt">⚡</span><span class="ptxt">POWER</span><b id="pwrname">MAXN</b><span class="pmd" id="pwrmode">MODE 0 · UNCAPPED</span></div>
+      <div class="rec" id="livestat"><i></i>Connecting…</div>
+    </div>
+  </header>
+
+  <div class="stack">
+
+    <!-- ===== NODE BRIEFING ===== -->
+    <section class="panel" style="animation-delay:.04s">
+      <div class="p-head"><div class="p-title">Node <em>Briefing</em></div><div class="p-tag cy">aarch64 · ampere · 100 TOPS</div></div>
+      <div class="brief">
+        <div class="brief-desc">
+          <p><b>orinnx1</b> is an <span class="hl">edge-AI machine-vision node</span> built on the NVIDIA Jetson Orin NX 16GB, mounted on a Seeed reComputer Industrial carrier. It runs Ubuntu 20.04 with NVIDIA L4T R35.5.0 and a CUDA 11.4 stack on an 8-core Arm Cortex-A78AE / 1024-core Ampere GPU.</p>
+          <p>Its job is <b>industrial visual inspection</b> over a Basler ace2 (a2A2590) <b>GigE Vision</b> camera on an isolated <b>eth0</b> link. It hosts three switchable vision backends — <span class="hl">liveobject</span> (YOLO + TensorRT, currently live on :8000), <span class="hl">baffle-qc</span> (QC inspection :8081), and <span class="hl">gige-camera</span> (raw MJPEG :8080) — selectable from the control panel below.</p>
+          <div class="roles">
+            <span class="role">GigE Vision Host</span>
+            <span class="role">YOLO · TensorRT</span>
+            <span class="role cy">liveobject · :8000</span>
+            <span class="role cy">baffle-qc · :8081</span>
+            <span class="role">NoMachine / VNC</span>
+          </div>
+        </div>
+        <div class="spec">
+          <div class="si"><span class="k">Platform</span><span class="v sig">Orin NX 16GB</span></div>
+          <div class="si"><span class="k">Carrier</span><span class="v">Seeed Industrial</span></div>
+          <div class="si"><span class="k">SoC</span><span class="v">Tegra T234</span></div>
+          <div class="si"><span class="k">CPU</span><span class="v">8× A78AE</span></div>
+          <div class="si"><span class="k">GPU</span><span class="v">Ampere 1024c</span></div>
+          <div class="si"><span class="k">AI Perf</span><span class="v cy">~100 TOPS</span></div>
+          <div class="si"><span class="k">Memory</span><span class="v">16GB LPDDR5</span></div>
+          <div class="si"><span class="k">Storage</span><span class="v">116GB NVMe</span></div>
+          <div class="si"><span class="k">JetPack</span><span class="v">L4T R35.5.0</span></div>
+          <div class="si"><span class="k">CUDA</span><span class="v">11.4</span></div>
+          <div class="si"><span class="k">Kernel</span><span class="v">5.10.192-tegra</span></div>
+          <div class="si"><span class="k">Power Mode</span><span class="v sig" id="specpwr">MAXN · mode 0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ACCESS ===== -->
+    <section class="panel access" style="animation-delay:.10s">
+      <div class="p-head"><div class="p-title">Access &amp; <em>Endpoints</em></div><div class="p-tag cy">SSH · MAC 2c:f7:f1:21:db:69</div></div>
+      <div class="acc-grid">
+        <div class="cmd-col">
+          <div class="cmd">
+            <div class="lab">Quick connect (alias configured on this Mac)</div>
+            <button class="copy" data-copy="ssh orinnx1">Copy</button>
+            <code>ssh orinnx1</code>
+            <div class="hint">→ resolves to user <b>orinnx1</b> @ 192.168.1.180, key <b>~/.ssh/orinnx_key</b></div>
+          </div>
+          <div class="cmd">
+            <div class="lab">Explicit (from any machine with the key)</div>
+            <button class="copy" data-copy="ssh -i ~/.ssh/orinnx_key orinnx1@192.168.1.180">Copy</button>
+            <code>ssh -i ~/.ssh/orinnx_key <span class="mut">orinnx1@192.168.1.180</span></code>
+          </div>
+          <div class="cmd">
+            <div class="lab">New machine — install your key first</div>
+            <button class="copy" data-copy="ssh-copy-id -i ~/.ssh/orinnx_key.pub orinnx1@192.168.1.180">Copy</button>
+            <code>ssh-copy-id -i ~/.ssh/orinnx_key.pub <span class="mut">orinnx1@192.168.1.180</span></code>
+          </div>
+          <div class="cmd">
+            <div class="lab">~/.ssh/config — paste to make "ssh orinnx1" work anywhere</div>
+            <button class="copy" data-copy="Host orinnx1
+    HostName 192.168.1.180
+    User orinnx1
+    IdentityFile ~/.ssh/orinnx_key
+    IdentitiesOnly yes">Copy block</button>
+            <code><span class="mut">Host</span> orinnx1<br/>&nbsp;&nbsp;<span class="mut">HostName</span> 192.168.1.180<br/>&nbsp;&nbsp;<span class="mut">User</span> orinnx1<br/>&nbsp;&nbsp;<span class="mut">IdentityFile</span> ~/.ssh/orinnx_key</code>
+          </div>
+        </div>
+        <div class="acc-right">
+          <div class="fp">
+            <div class="lab">Host key fingerprint — verify on first connect</div>
+            <div class="val">SHA256:5dE3DjLgCwfzPvhnLRlXPi53LwsY7AMFGR5IW3NC3qA</div>
+            <div class="meta">ED25519 · root@orinnx1-desktop</div>
+          </div>
+          <div class="fp" style="flex:1">
+            <div class="lab" style="margin-bottom:9px">Listening services</div>
+            <div class="endpoints">
+              <div class="ep" data-copy="ssh orinnx1"><i></i><span class="nm">SSH</span><span class="ad">192.168.1.180 : 22</span><span class="go">COPY</span></div>
+              <a class="ep" href="http://192.168.1.180:8000" target="_blank"><i></i><span class="nm">liveobject</span><span class="ad">:8000 · YOLO (running)</span><span class="go">OPEN ↗</span></a>
+              <div class="ep" data-copy="sudo systemctl start baffle-qc"><i class="am"></i><span class="nm">baffle-qc</span><span class="ad">:8081 · QC (stopped)</span><span class="go">COPY</span></div>
+              <div class="ep" data-copy="vnc://192.168.1.180:5900"><i class="cy"></i><span class="nm">VNC</span><span class="ad">:5900 · remote desktop</span><span class="go">COPY</span></div>
+              <div class="ep" data-copy="192.168.1.180:4000"><i class="cy"></i><span class="nm">NoMachine</span><span class="ad">:4000 · NX remote</span><span class="go">COPY</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VISION BACKENDS / CONTROL ===== -->
+    <section class="panel access" style="animation-delay:.13s">
+      <div class="p-head"><div class="p-title">Vision <em>Backends</em> · Control</div><div class="p-tag cy" id="svctag">1 / 3 RUNNING · 40 SYSTEM SERVICES</div></div>
+      <div class="svc-grid" id="svcgrid"></div>
+      <div class="svc-foot">
+        <span class="sim">◇ SIMULATION — toggles preview the real <b>systemctl</b> command; live control needs the on-device agent</span>
+        <span>infra: <b>gige-camera-net.service</b> active · eth0 169.254.50.1</span>
+      </div>
+    </section>
+
+    <!-- ===== POWER PROFILE ===== -->
+    <section class="panel" style="animation-delay:.15s">
+      <div class="p-head"><div class="p-title">Power <em>Profile</em> · nvpmodel</div><div class="p-tag warn" id="pmtag">CURRENT · MAXN (uncapped · hot)</div></div>
+      <div class="pm-grid" id="pmgrid"></div>
+      <div class="pm-foot">
+        <span id="pmnote">◇ click a mode to apply <b>nvpmodel -m N</b> on the device · needs the sudoers rule (see chat)</span>
+        <button class="reboot-btn" id="rebootbtn">⟲ REBOOT NODE</button>
+      </div>
+    </section>
+
+    <!-- ===== TELEMETRY GRID ===== -->
+    <div class="grid">
+      <!-- LOAD -->
+      <section class="panel p-load warn" id="loadpanel" style="animation-delay:.16s">
+        <div class="p-head"><div class="p-title">System Load</div><div class="p-tag warn" id="loadtag">Saturated</div></div>
+        <div class="load-grid">
+          <div class="load-big">
+            <div class="load-num crit" id="loadnum">6.27</div>
+            <div class="load-cap">1&nbsp;MIN AVG &nbsp;·&nbsp; <b id="loadpct">157%</b> OF <span id="loadonline">8</span> ONLINE CORES</div>
+          </div>
+          <div class="load-side">
+            <div class="bus"><div class="bus-fill" id="busfill" style="right:21.6%"></div>
+              <div class="bus-mark online" id="busonline" style="left:100%"><span>8 ONLINE</span></div>
+              <div class="bus-mark" style="left:100%"><span>8</span></div></div>
+            <div class="avgs">
+              <div class="avg"><div class="l">1 MIN</div><div class="v" id="a1">6.27</div></div>
+              <div class="avg"><div class="l">5 MIN</div><div class="v" id="a5">6.06</div></div>
+              <div class="avg"><div class="l">15 MIN</div><div class="v" id="a15">5.61</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- THERMAL -->
+      <section class="panel p-therm" style="animation-delay:.20s">
+        <div class="p-head"><div class="p-title">Thermal Zones</div><div class="p-tag ok">Nominal</div></div>
+        <div class="therm-list" id="thermlist"></div>
+        <div class="therm-note"><span>THROTTLE @ 95°C</span><span>Tj PEAK <b id="tjpeak">49.8°C</b></span></div>
+      </section>
+      <!-- CPU -->
+      <section class="panel p-cpu" style="animation-delay:.24s">
+        <div class="p-head"><div class="p-title">CPU · A78AE</div><div class="p-tag" id="cputag">8 / 8 ON</div></div>
+        <div class="cores" id="cores"></div>
+        <div class="cpu-foot"><span id="cpumode">MAXN · 8 CORES · UNCAPPED</span><span id="cpuavg">UTIL 71%</span></div>
+      </section>
+      <!-- MEM -->
+      <section class="panel p-mem" style="animation-delay:.28s">
+        <div class="p-head"><div class="p-title">Memory</div><div class="p-tag ok">LPDDR5</div></div>
+        <div class="mem-wrap">
+          <div class="ring" id="memring"><div class="ring-c"><div class="pct" id="mempct">18%</div><div class="lab">USED</div></div></div>
+          <div class="mem-stats">
+            <div class="mstat"><span class="k">USED</span><span class="v" id="memused">2.75 GB</span></div>
+            <div class="mstat"><span class="k">AVAIL</span><span class="v cy" id="memavail">12.1 GB</span></div>
+            <div class="mstat"><span class="k">TOTAL</span><span class="v">15.1 GB</span></div>
+            <div class="mstat"><span class="k">SWAP</span><span class="v" id="memswap">0 / 7.6 GB</span></div>
+          </div>
+        </div>
+      </section>
+      <!-- STORAGE -->
+      <section class="panel p-store" style="animation-delay:.32s">
+        <div class="p-head"><div class="p-title">Storage · NVMe</div><div class="p-tag ok">nvme0n1p1</div></div>
+        <div class="store-big">16%<small> &nbsp;capacity</small></div>
+        <div class="bar"><div class="bar-fill" style="right:84%"></div></div>
+        <div class="row"><span>USED <b>17 GB</b></span><span>FREE <b>94 GB</b></span><span>TOTAL <b>116 GB</b></span></div>
+        <div style="height:11px"></div>
+        <div class="p-title" style="font-size:10px;margin-bottom:6px">I/O ACTIVITY</div>
+        <div class="bar"><div class="bar-fill sig" id="iobar" style="right:78%"></div></div>
+        <div class="row"><span id="iorw">R 12 · W 4 MB/s</span><span>EXT4</span></div>
+      </section>
+      <!-- NETWORK -->
+      <section class="panel p-net" style="animation-delay:.36s">
+        <div class="p-head"><div class="p-title">Network · live</div><div class="p-tag ok" id="nettag">eth1 LAN · eth0 CAM</div></div>
+        <div class="net-top">
+          <div class="net-read dn"><div class="dir"><i>▼</i> CAM IN · eth0</div><div class="val" id="netdn">0<small> Mb/s</small></div></div>
+          <div class="net-read up"><div class="dir"><i>▲</i> LAN OUT · eth1</div><div class="val" id="netup">0<small> Mb/s</small></div></div>
+          <div class="net-spec">LAN <b>eth1 · 192.168.1.180</b> (static)<br/>CAM <b>eth0 · 169.254.50.1</b><br/><span id="netnote">live interface throughput</span></div>
+        </div>
+        <canvas id="netcanvas"></canvas>
+        <div class="net-foot"><span>◇ DOWNLINK cyan &nbsp;&nbsp; ◆ UPLINK chartreuse</span><span>WINDOW 60s</span></div>
+      </section>
+      <!-- CAMERA -->
+      <section class="panel p-cam" style="animation-delay:.40s">
+        <div class="p-head"><div class="p-title">GigE Vision · eth0</div><div class="p-tag warn" id="camtag">Standby</div></div>
+        <div class="cam-view">
+          <span class="cam-cnr tl"></span><span class="cam-cnr tr"></span><span class="cam-cnr bl"></span><span class="cam-cnr br"></span>
+          <span class="cross"></span><div class="cam-scan"></div>
+          <div class="cam-badge" id="cambadge"><i></i>NO STREAM</div>
+        </div>
+        <div class="cam-rows">
+          <div class="row"><span>DEVICE</span><b id="camdev">Basler a2A2590</b></div>
+          <div class="row"><span>ADDRESS</span><b id="camip">169.254.163.135</b></div>
+          <div class="row"><span>DRIVER</span><b>Aravis / pypylon</b></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== FILESYSTEM ===== -->
+    <section class="panel" style="animation-delay:.46s">
+      <div class="p-head"><div class="p-title">File<em>system</em> · /home/orinnx1</div><div class="p-tag cy">click ▸ to expand · select for details</div></div>
+      <div class="fs-quick" id="fsquick"></div>
+      <div class="fs-grid">
+        <div class="fs-browser" id="browser"></div>
+        <div class="fs-detail" id="detail">
+          <div class="det-empty">▸ Select a file or folder in the tree to inspect its size, permissions, modified time, and full path.<br/><br/>Expand from <b style="color:var(--signal)">/home/orinnx1</b> — project code lives under <b style="color:var(--signal)">gige-camera/</b> and <b style="color:var(--signal)">projects/</b> (baffle-qc · liveobject).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYSTEM STRIP -->
+    <section class="panel" style="animation-delay:.52s">
+      <div class="sys">
+        <div class="chip"><div class="k">HOSTNAME</div><div class="v sig">orinnx1-desktop</div></div>
+        <div class="chip"><div class="k">L4T</div><div class="v">R35.5.0</div></div>
+        <div class="chip"><div class="k">OS</div><div class="v">Ubuntu 20.04.6</div></div>
+        <div class="chip"><div class="k">CUDA</div><div class="v cy">11.4</div></div>
+        <div class="chip"><div class="k">TASKS</div><div class="v" id="tasks">883</div></div>
+        <div class="chip"><div class="k">RUNNING</div><div class="v" id="running">11</div></div>
+        <div class="chip"><div class="k">ARCH</div><div class="v">aarch64</div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot-note">NODE CONSOLE · TELEMETRY SIMULATED FROM LIVE SNAPSHOT · <b>orinnx1 @ 2026-06-07</b> · STATIC FACTS ARE REAL</div>
+</div>
+
+<div class="modal-bg" id="authmodal">
+  <div class="modal">
+    <h3>⚿ Enable <b>Device Control</b></h3>
+    <p>Type the <b>orinnx1</b> sudo password once. The on-device agent installs a scoped passwordless rule for <code>nvpmodel</code>, <code>systemctl</code> &amp; <code>reboot</code> — after this the buttons work and you're never asked again.</p>
+    <input type="password" id="authpw" placeholder="sudo password" autocomplete="off" spellcheck="false" />
+    <div class="err" id="autherr"></div>
+    <div class="modal-row">
+      <button class="modal-btn" id="authcancel">Cancel</button>
+      <button class="modal-btn go" id="authgo">Enable Control</button>
+    </div>
+    <div class="locknote">↳ sent over your LAN to 192.168.1.180:9180 · not stored · installs /etc/sudoers.d/orinnx1-console</div>
+  </div>
+</div>
+
+<div id="toast">Copied</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const AGENT = (location.protocol==='file:' ? 'http://192.168.1.180:9180' : '');
+  let LIVE=false, netLiveDn=0, netLiveUp=0;
+  const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const flick=el=>{el.classList.remove('flick');void el.offsetWidth;el.classList.add('flick')};
+
+  /* ---------- clipboard ---------- */
+  const toast=$('toast');
+  let toastT;
+  function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),1400);}
+  function copy(text,label){
+    const done=()=>showToast(label||'Copied');
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(fallback);}
+    else fallback();
+    function fallback(){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity=0;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
+  }
+  document.querySelectorAll('.copy').forEach(b=>{
+    b.addEventListener('click',()=>{copy(b.dataset.copy,'Copied to clipboard');
+      const o=b.textContent;b.classList.add('done');b.textContent='✓ Copied';setTimeout(()=>{b.classList.remove('done');b.textContent=o;},1200);});
+  });
+  document.querySelectorAll('.ep[data-copy]').forEach(e=>e.addEventListener('click',()=>copy(e.dataset.copy,'Copied: '+e.dataset.copy)));
+
+  /* ---------- vision backends control (real status snapshot 2026-06-08) ---------- */
+  const SERVICES=[
+    {id:'liveobject',unit:'liveobject.service',name:'liveobject',desc:'YOLO detection · GigE + TensorRT FP16',port:8000,running:true,enabled:true,active:true},
+    {id:'baffle-qc',unit:'baffle-qc.service',name:'baffle-qc',desc:'QC calibration + production UI · GigE',port:8081,running:false,enabled:true,active:false},
+    {id:'gige-camera',unit:'gige-camera.service',name:'gige-camera',desc:'Raw live MJPEG stream · GigE',port:8080,running:false,enabled:false,active:false},
+  ];
+  const svcGrid=$('svcgrid'),svcTag=$('svctag');
+  const svcCmd=(s,act)=>`sudo systemctl ${act} ${s.unit}`;
+  function renderSvc(){
+    svcGrid.innerHTML='';
+    SERVICES.forEach(s=>{
+      const card=document.createElement('div');
+      card.className='svc-card'+(s.running?' running':'');
+      const st=s.running?(s.active?'ACTIVE':'RUNNING'):'STOPPED';
+      const link=s.running?`<a href="http://192.168.1.180:${s.port}" target="_blank">:${s.port} ↗</a>`:`<a class="dead">:${s.port}</a>`;
+      card.innerHTML=
+        `<div class="svc-top"><div class="svc-stat"><i class="led"></i><span class="st">${st}</span></div>`+
+        `<label class="toggle"><input type="checkbox" ${s.running?'checked':''}><span class="track"></span></label></div>`+
+        `<div class="svc-name">${s.name}</div>`+
+        `<div class="svc-desc">${s.desc}</div>`+
+        `<div class="svc-meta"><span class="um">${s.unit} · ${s.enabled?'enabled':'disabled'}</span>${link}</div>`+
+        `<div class="svc-actions"><button class="svc-set${s.active?' active':''}">${s.active?'● ACTIVE BACKEND':'SET ACTIVE'}</button></div>`;
+      card.querySelector('input').addEventListener('change',e=>setService(s.id, e.target.checked?'start':'stop'));
+      card.querySelector('.svc-set').addEventListener('click',()=>{ if(!s.active) setService(s.id,'start'); });
+      svcGrid.appendChild(card);
+    });
+    const run=SERVICES.filter(s=>s.running).length;
+    svcTag.textContent=`${run} / ${SERVICES.length} RUNNING · 40 SYSTEM SERVICES`;
+  }
+  renderSvc();
+
+  /* ---------- clock ---------- */
+  function tick(){const d=new Date(),p=n=>String(n).padStart(2,'0');$('clock').innerHTML=`${p(d.getHours())}:${p(d.getMinutes())}<span>:${p(d.getSeconds())}</span>`;}
+  tick();setInterval(tick,1000);
+  let upMin=3*24*60+23*60+10;
+  setInterval(()=>{upMin++;const d=Math.floor(upMin/1440),h=Math.floor((upMin%1440)/60),m=upMin%60;$('uptime').textContent=`${d}d ${h}h ${String(m).padStart(2,'0')}m`;},60000);
+
+  /* ---------- filesystem browser (real snapshot: type|bytes|mtime|perms|path) ---------- */
+  const FS_RAW=`
+d|4096|2026-06-07 21:03|drwxr-xr-x|/home/orinnx1
+f|350|2026-06-03 21:13|-rw-------|/home/orinnx1/.bash_history
+f|220|2023-03-27 12:57|-rw-r--r--|/home/orinnx1/.bash_logout
+f|3771|2023-03-27 12:57|-rw-r--r--|/home/orinnx1/.bashrc
+d|4096|2026-06-07 20:55|drwxrwxr-x|/home/orinnx1/.claude
+d|4096|2026-06-07 20:55|drwxrwxr-x|/home/orinnx1/.claude/projects
+d|4096|2026-06-07 20:55|drwxrwxr-x|/home/orinnx1/.claude/projects/-home-orinnx1
+d|4096|2026-06-03 21:54|drwx------|/home/orinnx1/.config
+d|4096|2026-06-03 21:54|drwxrwxr-x|/home/orinnx1/.config/autostart
+d|4096|2026-06-07 20:07|drwx------|/home/orinnx1/.config/dconf
+d|4096|2026-06-03 20:22|drwx------|/home/orinnx1/.config/enchant
+d|4096|2023-03-27 12:58|drwx------|/home/orinnx1/.config/evolution
+d|4096|2026-06-03 20:22|drwxr-xr-x|/home/orinnx1/.config/gedit
+f|3|2026-06-03 21:15|-rw-rw-r--|/home/orinnx1/.config/gnome-initial-setup-done
+d|4096|2026-06-03 21:16|drwx------|/home/orinnx1/.config/gnome-session
+d|4096|2023-03-27 12:58|drwxr-xr-x|/home/orinnx1/.config/goa-1.0
+f|5258|2026-06-03 20:23|-rw-rw-r--|/home/orinnx1/.config/rygel.conf
+f|633|2023-03-27 12:58|-rw-------|/home/orinnx1/.config/user-dirs.dirs
+d|4096|2023-03-27 12:57|drwxr-xr-x|/home/orinnx1/Desktop
+f|1304|2023-03-27 12:57|-rwxr-xr-x|/home/orinnx1/Desktop/gnome-terminal.desktop
+f|1790|2023-03-27 12:57|-rwxr-xr-x|/home/orinnx1/Desktop/nv_devzone.desktop
+f|1809|2023-03-27 12:57|-rwxr-xr-x|/home/orinnx1/Desktop/nv_forums.desktop
+f|1386|2023-03-27 12:57|-rwxr-xr-x|/home/orinnx1/Desktop/nv_jetson_projects.desktop
+f|1758|2023-03-27 12:57|-rwxr-xr-x|/home/orinnx1/Desktop/nv_jetson_zoo.desktop
+f|1289|2023-03-27 12:57|-rwxr-xr-x|/home/orinnx1/Desktop/nv_l4t_readme.desktop
+d|4096|2023-03-27 12:58|drwxr-xr-x|/home/orinnx1/Documents
+d|4096|2026-06-03 20:28|drwxr-xr-x|/home/orinnx1/Downloads
+d|4096|2026-06-03 20:28|drwxrwxr-x|/home/orinnx1/Downloads/RTL_Driver_V1.5
+d|4096|2020-05-13 21:06|drwxrwxr-x|/home/orinnx1/Downloads/RTL_Driver_V1.5/20200513
+f|130896799|2026-06-03 20:27|-rw-rw-r--|/home/orinnx1/Downloads/RTL_Driver_V1.5.zip
+d|4096|2026-06-07 21:03|drwxrwxr-x|/home/orinnx1/genicam_xml_cache
+f|448272|2026-06-07 21:03|-rw-rw-r--|/home/orinnx1/genicam_xml_cache/0x3b164b4700000000.bin
+f|2090|2026-06-07 21:03|-rw-rw-r--|/home/orinnx1/genicam_xml_cache/0x8ec85d6d00000000.bin
+f|13755|2026-06-07 21:03|-rw-rw-r--|/home/orinnx1/genicam_xml_cache/0xa7cdecff00000000.bin
+f|2691|2026-06-07 21:03|-rw-rw-r--|/home/orinnx1/genicam_xml_cache/0xb21c3db400000000.bin
+f|26753|2026-06-07 21:03|-rw-rw-r--|/home/orinnx1/genicam_xml_cache/0xb351283900000000.bin
+f|654|2026-06-07 21:03|-rw-rw-r--|/home/orinnx1/genicam_xml_cache/0xe577045700000000.bin
+f|9417|2026-06-07 21:03|-rw-rw-r--|/home/orinnx1/genicam_xml_cache/0xf299ae9a00000000.bin
+d|4096|2026-06-07 20:23|drwxr-xr-x|/home/orinnx1/gige-camera
+f|8388|2026-06-07 21:04|-rwxr-xr-x|/home/orinnx1/gige-camera/app.py
+f|321|2026-06-07 20:23|-rwxr-xr-x|/home/orinnx1/gige-camera/discover.sh
+f|1786|2026-06-07 20:23|-rwxr-xr-x|/home/orinnx1/gige-camera/grab_frame.py
+f|12016|2026-06-07 20:23|-rw-r--r--|/home/orinnx1/gige-camera/README.md
+f|967|2026-06-07 20:23|-rwxr-xr-x|/home/orinnx1/gige-camera/setup_eth1.sh
+d|4096|2026-06-07 20:23|drwxr-xr-x|/home/orinnx1/gige-camera/static
+f|10439|2026-06-07 21:04|-rw-r--r--|/home/orinnx1/gige-camera/static/index.html
+d|4096|2026-06-07 20:23|drwxr-xr-x|/home/orinnx1/gige-camera/systemd
+f|257|2026-06-07 20:23|-rw-r--r--|/home/orinnx1/gige-camera/systemd/gige-camera-net.service
+f|385|2026-06-07 20:23|-rw-r--r--|/home/orinnx1/gige-camera/systemd/gige-camera.service
+d|4096|2023-03-27 12:58|drwx------|/home/orinnx1/.gnupg
+d|4096|2026-06-07 21:02|drwxr-xr-x|/home/orinnx1/.local
+d|4096|2026-06-07 21:02|drwxrwxr-x|/home/orinnx1/.local/bin
+f|221|2026-06-07 21:02|-rwxrwxr-x|/home/orinnx1/.local/bin/pip
+f|221|2026-06-07 21:02|-rwxrwxr-x|/home/orinnx1/.local/bin/pip3
+f|221|2026-06-07 21:02|-rwxrwxr-x|/home/orinnx1/.local/bin/pip3.8
+f|208|2026-06-07 21:02|-rwxrwxr-x|/home/orinnx1/.local/bin/wheel
+d|4096|2026-06-07 20:14|drwxr-xr-x|/home/orinnx1/.local/share
+d|4096|2023-03-27 12:58|drwxr-xr-x|/home/orinnx1/Music
+d|4096|2023-03-27 12:58|drwxr-xr-x|/home/orinnx1/Pictures
+f|807|2023-03-27 12:57|-rw-r--r--|/home/orinnx1/.profile
+d|4096|2026-06-07 20:56|drwxrwxr-x|/home/orinnx1/projects
+d|4096|2026-05-26 20:04|drwxrwxr-x|/home/orinnx1/projects/baffle-qc
+d|4096|2026-05-25 12:34|drwxrwxr-x|/home/orinnx1/projects/baffle-qc/calibration
+f|3141|2026-05-24 12:51|-rw-rw-r--|/home/orinnx1/projects/baffle-qc/CLAUDE.md
+d|4096|2026-05-25 13:37|drwxrwxr-x|/home/orinnx1/projects/baffle-qc/data
+d|4096|2026-05-24 12:51|drwxrwxr-x|/home/orinnx1/projects/baffle-qc/docs
+f|683|2026-05-26 20:04|-rw-rw-r--|/home/orinnx1/projects/baffle-qc/pyproject.toml
+f|1700|2026-05-24 12:50|-rw-rw-r--|/home/orinnx1/projects/baffle-qc/README.md
+d|4096|2026-05-26 07:50|drwxrwxr-x|/home/orinnx1/projects/baffle-qc/scripts
+d|4096|2026-05-25 12:12|drwxrwxr-x|/home/orinnx1/projects/baffle-qc/src
+d|4096|2026-05-26 19:55|drwxrwxr-x|/home/orinnx1/projects/baffle-qc/tests
+d|4096|2026-05-26 20:04|drwxrwxr-x|/home/orinnx1/projects/baffle-qc/tools
+d|4096|2026-06-02 22:22|drwxrwxr-x|/home/orinnx1/projects/liveobject
+f|2781|2026-06-02 22:09|-rw-rw-r--|/home/orinnx1/projects/liveobject/app.py
+f|1079|2026-06-02 22:09|-rw-rw-r--|/home/orinnx1/projects/liveobject/config.py
+f|9765|2026-06-02 22:09|-rw-rw-r--|/home/orinnx1/projects/liveobject/detector.py
+f|1048466|2026-06-02 22:22|-rw-rw-r--|/home/orinnx1/projects/liveobject/hailort.1.log
+f|335972|2026-06-02 22:24|-rw-rw-r--|/home/orinnx1/projects/liveobject/hailort.log
+f|1012|2026-06-01 22:40|-rw-rw-r--|/home/orinnx1/projects/liveobject/labels.py
+f|5004|2026-06-02 07:45|-rw-rw-r--|/home/orinnx1/projects/liveobject/README.md
+f|114|2026-06-01 22:42|-rwxrwxr-x|/home/orinnx1/projects/liveobject/run.sh
+d|4096|2026-06-02 22:19|drwxrwxr-x|/home/orinnx1/projects/liveobject/snapshots
+d|4096|2026-06-02 22:10|drwxrwxr-x|/home/orinnx1/projects/liveobject/static
+d|4096|2026-06-02 22:09|drwxrwxr-x|/home/orinnx1/projects/liveobject/templates
+d|4096|2023-03-27 12:58|drwxr-xr-x|/home/orinnx1/Public
+d|4096|2026-06-03 21:12|drwx------|/home/orinnx1/.ssh
+f|191|2026-06-07 20:55|-rw-------|/home/orinnx1/.ssh/authorized_keys
+f|0|2026-06-03 20:42|-rw-r--r--|/home/orinnx1/.sudo_as_admin_successful
+d|4096|2023-03-27 12:58|drwxr-xr-x|/home/orinnx1/Templates
+d|4096|2023-03-27 12:58|drwxr-xr-x|/home/orinnx1/Videos
+f|211|2026-06-07 21:26|-rw-rw-r--|/home/orinnx1/.wget-hsts
+f|172|2026-06-03 21:44|-rw-------|/home/orinnx1/.Xauthority
+f|4097|2023-03-27 12:57|-rw-r--r--|/home/orinnx1/.xsessionrc`;
+  const ROOT='/home/orinnx1';
+  const recs=FS_RAW.trim().split('\n').map(l=>{
+    const a=l.indexOf('|'),b=l.indexOf('|',a+1),c=l.indexOf('|',b+1),d=l.indexOf('|',c+1);
+    return {type:l.slice(0,a),size:+l.slice(a+1,b),mtime:l.slice(b+1,c),perms:l.slice(c+1,d),path:l.slice(d+1)};
+  });
+  const map={};
+  recs.forEach(r=>{r.name=r.path.split('/').pop();r.children=[];map[r.path]=r;});
+  recs.forEach(r=>{const par=r.path.slice(0,r.path.lastIndexOf('/'));if(r.path!==ROOT&&map[par])map[par].children.push(r);});
+  const sortKids=n=>{n.children.sort((a,b)=>a.type===b.type?a.name.localeCompare(b.name):(a.type==='d'?-1:1));n.children.forEach(sortKids);};
+  sortKids(map[ROOT]);
+
+  const hsize=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' K':b<1073741824?(b/1048576).toFixed(1)+' M':(b/1073741824).toFixed(2)+' G';
+  const HL={'/home/orinnx1/gige-camera':'GIGE','/home/orinnx1/projects/baffle-qc':'QC','/home/orinnx1/projects/liveobject':'YOLO','/home/orinnx1/.ssh':'KEYS'};
+  const OPEN=new Set([ROOT,'/home/orinnx1/gige-camera','/home/orinnx1/projects']);
+  const browser=$('browser'),detail=$('detail');
+  let selEl=null;
+  const fmtType=r=>r.type==='d'?'Directory':r.type==='l'?'Symlink':'File';
+
+  function selectNode(r,el){
+    if(selEl)selEl.classList.remove('sel');selEl=el;if(el)el.classList.add('sel');
+    const isDir=r.type==='d';
+    const sizeTxt=isDir?(r.children.length?r.children.length+' items':'subtree not indexed (depth-3 snapshot)'):hsize(r.size);
+    const cmd=isDir?('cd '+r.path):('less '+r.path);
+    detail.innerHTML=
+      `<div class="det-ic">${isDir?'▣':'▪'}</div>`+
+      `<div class="det-name">${r.name||'/'}</div>`+
+      `<div class="det-badge">${fmtType(r)}${HL[r.path]?' · '+HL[r.path]:''}</div>`+
+      `<div class="det-rows">`+
+        `<div class="det-r"><span class="k">${isDir?'CONTENTS':'SIZE'}</span><span class="v">${sizeTxt}</span></div>`+
+        `<div class="det-r"><span class="k">PERMS</span><span class="v">${r.perms}</span></div>`+
+        `<div class="det-r"><span class="k">MODIFIED</span><span class="v">${r.mtime}</span></div>`+
+        `<div class="det-r"><span class="k">TYPE</span><span class="v">${fmtType(r)}</span></div>`+
+      `</div>`+
+      `<div class="det-path"><div class="lab">Full path — click to copy</div>`+
+        `<div class="det-pf" id="detpf">${r.path}</div>`+
+        `<div class="det-cmd">After <code>ssh orinnx1</code>: <code>${cmd}</code></div></div>`;
+    $('detpf').addEventListener('click',()=>copy(r.path,'Copied: '+r.path));
+  }
+
+  function renderNode(r,parentEl){
+    const isDir=r.type==='d',hasKids=isDir&&r.children.length>0;
+    const row=document.createElement('div');
+    row.className='rn '+(isDir?'dir':'file')+(hasKids?'':' leaf')+(r.name.startsWith('.')?' hid':'');
+    const tag=HL[r.path]?`<span class="tag${HL[r.path]==='KEYS'?' hl':''}">${HL[r.path]}</span>`:'';
+    const szc=isDir?(hasKids?r.children.length:''):hsize(r.size);
+    const nm=isDir?`${r.name}<span class="sl">/</span>`:r.name;
+    row.innerHTML=`<span class="chev">▸</span><span class="nm">${nm}</span>${tag}<span class="szc">${szc}</span>`;
+    parentEl.appendChild(row);
+    let kidsEl=null;
+    if(hasKids){
+      kidsEl=document.createElement('div');kidsEl.className='kids';
+      r.children.forEach(ch=>renderNode(ch,kidsEl));
+      parentEl.appendChild(kidsEl);
+      if(OPEN.has(r.path)){row.classList.add('open');kidsEl.classList.add('open');}
+    }
+    row.addEventListener('click',e=>{
+      e.stopPropagation();selectNode(r,row);
+      if(kidsEl){const o=kidsEl.classList.toggle('open');row.classList.toggle('open',o);}
+    });
+  }
+  map[ROOT].children.forEach(ch=>renderNode(ch,browser));
+
+  /* quick-jump copy chips */
+  const quick=[['gige-camera','/home/orinnx1/gige-camera'],['baffle-qc','/home/orinnx1/projects/baffle-qc'],['liveobject','/home/orinnx1/projects/liveobject'],['.ssh','/home/orinnx1/.ssh'],['cuda-11.4','/usr/local/cuda-11.4']];
+  const fq=$('fsquick');
+  quick.forEach(([label,p])=>{const c=document.createElement('div');c.className='qchip';c.textContent=label;c.title='Copy '+p;c.addEventListener('click',()=>copy(p,'Copied: '+p));fq.appendChild(c);});
+
+  /* ---------- CPU cores ---------- */
+  const coresEl=$('cores'),cores=[];
+  for(let i=0;i<8;i++){const c=document.createElement('div');
+    c.className='core active';
+    c.innerHTML=`<div class="core-bar"><div class="core-fill"></div></div><div class="freq"></div><div class="core-id">C${i}</div>`;
+    coresEl.appendChild(c);
+    cores.push({el:c.querySelector('.core-fill'),row:c,freqEl:c.querySelector('.freq'),online:true,val:rnd(45,80),target:65});}
+
+  /* ---------- power profile control (real nvpmodel.conf specs) ---------- */
+  const PMODES=[
+    {id:0,name:'MAXN',watt:'NO CAP',cores:8,cfreq:'MAX', spec:'8 cores · uncapped clock · full GPU', lvl:100,col:'#ff5d52',foot:'MAXN · 8 CORES · UNCAPPED'},
+    {id:1,name:'10W', watt:'10 W', cores:4,cfreq:'1.19',spec:'4 cores · 1.19 GHz · GPU 612 MHz',  lvl:28, col:'#4fe0d6',foot:'10W · 4 CORES @1.19GHz'},
+    {id:2,name:'15W', watt:'15 W', cores:4,cfreq:'1.42',spec:'4 cores · 1.42 GHz · GPU 612 MHz',  lvl:50, col:'#c8fa3c',foot:'15W · 4 CORES @1.42GHz'},
+    {id:3,name:'25W', watt:'25 W', cores:8,cfreq:'1.50',spec:'8 cores · 1.50 GHz · GPU 408 MHz',  lvl:78, col:'#ffb23e',foot:'25W · 8 CORES @1.50GHz'},
+  ];
+  let curMode=0, onlineCores=8;
+  const pmGrid=$('pmgrid'),pmTag=$('pmtag'),pwrName=$('pwrname'),pwrMode=$('pwrmode'),
+        specPwr=$('specpwr'),cpuMode=$('cpumode'),cpuTag=$('cputag'),loadOnlineEl=$('loadonline'),busOnline=$('busonline');
+  function applyMode(m){
+    onlineCores=m.cores;
+    cores.forEach((c,i)=>{const on=i<m.cores;c.online=on;
+      c.row.classList.toggle('active',on);c.row.classList.toggle('park',!on);
+      c.freqEl.textContent=on?m.cfreq:'off';
+      if(!on)c.target=4; else if(c.target<20)c.target=rnd(45,80);});
+    pwrName.textContent=m.name;
+    pwrMode.textContent='MODE '+m.id+(m.id===0?' · UNCAPPED':' · '+m.watt.replace(/\s/g,'')+' CAP');
+    if(specPwr)specPwr.textContent=m.name+' · mode '+m.id;
+    if(cpuMode)cpuMode.textContent=m.foot;
+    if(cpuTag)cpuTag.textContent=m.cores+' / 8 ON';
+    if(loadOnlineEl)loadOnlineEl.textContent=m.cores;
+    if(busOnline){busOnline.style.left=(m.cores/8*100)+'%';const sp=busOnline.querySelector('span');if(sp)sp.textContent=m.cores+' ONLINE';}
+    pmTag.textContent='CURRENT · '+m.name+(m.id===0?' (uncapped · hot)':' ('+m.watt.trim()+' cap)');
+    pmTag.className='p-tag '+(m.id===0?'warn':'ok');
+  }
+  function renderPM(){
+    pmGrid.innerHTML='';
+    PMODES.forEach(m=>{const active=m.id===curMode;const t=document.createElement('div');
+      t.className='pm-tile'+(active?' active':'');
+      t.innerHTML=`<div class="pm-top"><span class="pm-name">${m.name}</span><span class="pm-watt">${m.watt}</span></div>`+
+        `<div class="pm-spec">${m.spec}</div>`+
+        `<div class="pm-bar"><i style="width:${m.lvl}%;color:${m.col};background:${m.col}"></i></div>`+
+        `<div class="pm-act${active?' cur':''}">${active?'● CURRENT':'SET MODE'}</div>`;
+      if(!active)t.addEventListener('click',()=>setPower(m));
+      pmGrid.appendChild(t);});
+  }
+  applyMode(PMODES[curMode]);renderPM();
+
+  /* ---------- thermal ---------- */
+  const zones=[{n:'CPU',t:49.5},{n:'GPU',t:46.3},{n:'SOC',t:48.7},{n:'CV',t:48.1},{n:'Tj',t:49.8,hi:true}];
+  const thermEl=$('thermlist');
+  zones.forEach(z=>{const r=document.createElement('div');r.className='tz'+(z.hi?' hi':'');
+    r.innerHTML=`<div class="name">${z.n}-therm</div><div class="tz-track"><div class="tz-fill"></div><div class="tz-throt"></div></div><div class="deg">--</div>`;
+    thermEl.appendChild(r);z.fill=r.querySelector('.tz-fill');z.deg=r.querySelector('.deg');});
+
+  /* ---------- network canvas ---------- */
+  const cv=$('netcanvas'),ctx=cv.getContext('2d'),N=150;
+  const dn=new Array(N).fill(780),up=new Array(N).fill(553);let dnCur=780,upCur=553;
+  function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  window.addEventListener('resize',resize);resize();
+  function drawNet(){const w=cv.clientWidth,h=cv.clientHeight,max=1000;ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(140,180,90,.07)';ctx.lineWidth=1;
+    for(let i=1;i<5;i++){const y=h*i/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    const ceil=h-(940/max)*h;ctx.strokeStyle='rgba(255,178,62,.35)';ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(0,ceil);ctx.lineTo(w,ceil);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,178,62,.6)';ctx.font='9px "Space Mono",monospace';ctx.fillText('1Gb LINE 940',6,ceil-4);
+    const series=(arr,stroke,fill)=>{ctx.beginPath();
+      for(let i=0;i<N;i++){const x=w*i/(N-1),y=h-(arr[i]/max)*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+      ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+      const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,fill);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fill();
+      ctx.beginPath();for(let i=0;i<N;i++){const x=w*i/(N-1),y=h-(arr[i]/max)*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+      ctx.strokeStyle=stroke;ctx.lineWidth=1.6;ctx.stroke();};
+    series(dn,'#4fe0d6','rgba(79,224,214,.16)');series(up,'#c8fa3c','rgba(200,250,60,.14)');}
+  let acc=0,last=performance.now();
+  function loop(now){const dt=now-last;last=now;acc+=dt;
+    if(acc>110){acc=0;
+      if(LIVE){dn.push(netLiveDn);dn.shift();up.push(netLiveUp);up.shift();}
+      else{dnCur=clamp(dnCur+rnd(-26,26),690,845);upCur=clamp(upCur+rnd(-22,22),470,615);dn.push(dnCur);dn.shift();up.push(upCur);up.shift();}}
+    drawNet();cores.forEach(c=>{c.val+=(c.target-c.val)*0.08;c.el.style.height=clamp(c.val,3,100)+'%';});
+    requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);
+
+  /* ---------- slow telemetry tick ---------- */
+  let l1=6.27,l5=6.06,l15=5.61;
+  function slowTick(){
+    if(LIVE)return;
+    l1=clamp(l1+rnd(-0.45,0.4),4.6,7.8);l5=clamp(l5+rnd(-0.12,0.12),5.4,6.6);l15=clamp(l15+rnd(-0.06,0.06),5.2,6.0);
+    const ln=$('loadnum');ln.textContent=l1.toFixed(2);flick(ln);ln.classList.toggle('crit',l1>onlineCores);
+    $('loadpct').textContent=Math.round(l1/onlineCores*100)+'%';
+    $('busfill').style.right=clamp(100-(l1/8*100),0,100)+'%';
+    $('a1').textContent=l1.toFixed(2);$('a5').textContent=l5.toFixed(2);$('a15').textContent=l15.toFixed(2);
+    const sat=l1>onlineCores;$('loadtag').textContent=sat?'Saturated':'Nominal';$('loadtag').className='p-tag '+(sat?'warn':'ok');
+    $('loadpanel').classList.toggle('warn',sat);
+    const nd=$('netdn'),nu=$('netup');nd.innerHTML=Math.round(dnCur)+'<small> Mb/s</small>';flick(nd);
+    nu.innerHTML=Math.round(upCur)+'<small> Mb/s</small>';flick(nu);
+    let sum=0,cnt=0;cores.forEach(c=>{if(c.online){c.target=clamp(c.target+rnd(-18,18),45,98);sum+=c.target;cnt++;}});
+    $('cpuavg').textContent='UTIL '+Math.round(sum/cnt)+'%';
+    let tj=0;zones.forEach(z=>{const t=z.t+rnd(-0.8,0.9);z.deg.textContent=t.toFixed(1)+'°';z.fill.style.right=clamp(100-t,0,100)+'%';if(z.n==='Tj')tj=t;});
+    $('tjpeak').textContent=tj.toFixed(1)+'°C';
+    const totMB=15503;let usedMB=clamp(2817+rnd(-160,260),2400,4200);const availMB=totMB-usedMB-1200;const mpct=Math.round(usedMB/totMB*100);
+    $('mempct').textContent=mpct+'%';$('memused').textContent=(usedMB/1024).toFixed(2)+' GB';$('memavail').textContent=(availMB/1024).toFixed(1)+' GB';
+    $('memring').style.background=`conic-gradient(var(--signal) 0deg ${mpct*3.6}deg,#161c11 ${mpct*3.6}deg 360deg)`;
+    const r=rnd(4,28),wv=rnd(1,9);$('iorw').textContent=`R ${r.toFixed(0)} · W ${wv.toFixed(0)} MB/s`;$('iobar').style.right=clamp(100-((r+wv)/60*100),0,100)+'%';
+    $('tasks').textContent=Math.round(rnd(870,898));$('running').textContent=Math.round(rnd(8,16));
+  }
+  slowTick();setInterval(slowTick,1400);
+
+  /* ================= LIVE AGENT LAYER ================= */
+  function setLive(state){
+    const el=$('livestat'); if(!el)return;
+    el.classList.remove('live','sim','off');
+    if(state==='live'){el.classList.add('live');el.innerHTML='<i></i>Live · agent';}
+    else if(state==='sim'){el.classList.add('sim');el.innerHTML='<i></i>Simulated (agent down)';}
+    else{el.classList.add('off');el.innerHTML='<i></i>Connecting…';}
+  }
+  async function apiPost(path,body){
+    try{const r=await fetch(AGENT+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return await r.json();}
+    catch(e){return {ok:false,error:String(e)};}
+  }
+  /* ---- one-time control authorization (password via dashboard) ---- */
+  let controlEnabled=false, pendingRetry=null;
+  const needsAuth=r=>/password is required|terminal is required|not in the sudoers|no password was provided|needs sudoers/i.test((((r&&r.stderr)||'')+((r&&r.error)||'')));
+  const shortErr=r=>(((r&&r.stderr)||(r&&r.error)||'failed')+'').replace(/\s+/g,' ').slice(0,52);
+  function openAuth(retry){pendingRetry=retry||null;$('autherr').textContent='';$('authpw').value='';$('authmodal').classList.add('show');setTimeout(()=>$('authpw').focus(),60);}
+  function closeAuth(){$('authmodal').classList.remove('show');}
+  $('authcancel').addEventListener('click',closeAuth);
+  $('authmodal').addEventListener('click',e=>{if(e.target===$('authmodal'))closeAuth();});
+  $('authpw').addEventListener('keydown',e=>{if(e.key==='Enter')$('authgo').click();});
+  $('authgo').addEventListener('click',async()=>{
+    const pw=$('authpw').value; if(!pw){$('autherr').textContent='enter the sudo password';return;}
+    const btn=$('authgo');btn.textContent='Enabling…';$('autherr').textContent='';
+    const r=await apiPost('/api/setup',{pw});
+    btn.textContent='Enable Control';
+    if(r.ok){controlEnabled=true;closeAuth();showToast('✓ device control enabled');
+      const n=$('pmnote');if(n)n.innerHTML='✓ device control enabled — power / service / reboot are live';
+      if(pendingRetry){const a=pendingRetry;pendingRetry=null;setTimeout(a,300);}}
+    else if(r.error==='auth')$('autherr').textContent='✗ incorrect password — try again';
+    else $('autherr').textContent='✗ '+(((r.stderr||r.error||'failed')+'').slice(0,70));
+  });
+  const pmnote=$('pmnote');
+  if(pmnote){pmnote.style.cursor='pointer';pmnote.title='Enable device control';pmnote.addEventListener('click',()=>{if(!controlEnabled)openAuth(null);});}
+
+  function setPower(m){
+    curMode=m.id;applyMode(m);renderPM();
+    showToast('→ nvpmodel -m '+m.id+' ('+m.name+')');
+    apiPost('/api/power',{mode:m.id}).then(r=>{
+      if(r.ok)showToast('✓ switched to '+m.name);
+      else if(needsAuth(r))openAuth(()=>setPower(m));
+      else showToast('✗ '+shortErr(r));
+    });
+  }
+  function setService(unit,action){
+    showToast('→ systemctl '+action+' '+unit);
+    apiPost('/api/service',{unit:unit,action:action}).then(r=>{
+      if(r.ok)showToast('✓ '+action+' '+unit);
+      else if(needsAuth(r))openAuth(()=>setService(unit,action));
+      else showToast('✗ '+shortErr(r));
+    });
+  }
+  const rb=$('rebootbtn');
+  if(rb)rb.addEventListener('click',()=>{
+    if(!confirm('Reboot orinnx1 now? It drops offline ~30–60s.'))return;
+    showToast('→ sudo reboot');
+    apiPost('/api/reboot',{}).then(r=>{
+      if(r.ok||/fetch|network|load failed/i.test(r.error||''))showToast('⟲ reboot sent');
+      else if(needsAuth(r))openAuth(()=>apiPost('/api/reboot',{}).then(()=>showToast('⟲ reboot sent')));
+      else showToast('✗ '+shortErr(r));
+    });
+  });
+
+  const THERM_MAP={CPU:'CPU-therm',GPU:'GPU-therm',SOC:'SOC0-therm',CV:'CV0-therm',Tj:'tj-therm'};
+  function applyTelemetry(t){
+    $('uptime').textContent=t.uptime.text;
+    const pid=t.power.id;
+    if(pid!=null&&PMODES[pid]){if(pid!==curMode){curMode=pid;renderPM();}applyMode(PMODES[pid]);}
+    onlineCores=t.cpu.online_count;
+    let usum=0,ucnt=0;
+    t.cpu.per_core.forEach((pc,i)=>{const c=cores[i];if(!c)return;
+      c.online=pc.online;c.target=pc.online?pc.util:4;
+      c.row.classList.toggle('active',pc.online);c.row.classList.toggle('park',!pc.online);
+      c.freqEl.textContent=pc.online?(pc.mhz/1000).toFixed(2):'off';
+      if(pc.online){usum+=pc.util;ucnt++;}});
+    $('cpuavg').textContent='UTIL '+Math.round(ucnt?usum/ucnt:0)+'%';
+    if($('cputag'))$('cputag').textContent=t.cpu.online_count+' / '+t.cpu.total+' ON';
+    const l1=t.load['1'],ln=$('loadnum');
+    ln.textContent=l1.toFixed(2);ln.classList.toggle('crit',l1>onlineCores);
+    $('loadpct').textContent=Math.round(l1/onlineCores*100)+'%';
+    $('busfill').style.right=clamp(100-(l1/8*100),0,100)+'%';
+    $('a1').textContent=l1.toFixed(2);$('a5').textContent=t.load['5'].toFixed(2);$('a15').textContent=t.load['15'].toFixed(2);
+    const sat=l1>onlineCores;$('loadtag').textContent=sat?'Saturated':'Nominal';$('loadtag').className='p-tag '+(sat?'warn':'ok');
+    $('loadpanel').classList.toggle('warn',sat);
+    if($('loadonline'))$('loadonline').textContent=onlineCores;
+    let tj=0;zones.forEach(z=>{const v=t.thermal[THERM_MAP[z.n]];if(v!=null){z.deg.textContent=v.toFixed(1)+'°';z.fill.style.right=clamp(100-v,0,100)+'%';if(z.n==='Tj')tj=v;}});
+    if(tj)$('tjpeak').textContent=tj.toFixed(1)+'°C';
+    const mpct=Math.round(t.mem.used_mb/t.mem.total_mb*100);
+    $('mempct').textContent=mpct+'%';$('memused').textContent=(t.mem.used_mb/1024).toFixed(2)+' GB';
+    $('memavail').textContent=(t.mem.avail_mb/1024).toFixed(1)+' GB';
+    $('memswap').textContent=(t.mem.swap_used_mb/1024).toFixed(1)+' / '+(t.mem.swap_total_mb/1024).toFixed(1)+' GB';
+    $('memring').style.background=`conic-gradient(var(--signal) 0deg ${mpct*3.6}deg,#161c11 ${mpct*3.6}deg 360deg)`;
+    if(t.disk){const sb=document.querySelector('.store-big');if(sb)sb.innerHTML=t.disk.pct+'%<small> &nbsp;capacity</small>';
+      const sbar=document.querySelector('.p-store .bar-fill');if(sbar)sbar.style.right=(100-t.disk.pct)+'%';
+      const sr=document.querySelector('.p-store .row');if(sr)sr.innerHTML=`<span>USED <b>${t.disk.used_gb} GB</b></span><span>FREE <b>${t.disk.free_gb} GB</b></span><span>TOTAL <b>${t.disk.total_gb} GB</b></span>`;}
+    const e0=t.net.eth0||{},e1=t.net.eth1||{};
+    netLiveDn=e0.rx_mbps||0;netLiveUp=e1.tx_mbps||0;
+    $('netdn').innerHTML=Math.round(netLiveDn)+'<small> Mb/s</small>';
+    $('netup').innerHTML=Math.round(netLiveUp)+'<small> Mb/s</small>';
+    let runCount=0;SERVICES.forEach(s=>{s.running=(t.services[s.id]==='active');if(s.running)runCount++;});
+    const runv=SERVICES.filter(s=>s.running);SERVICES.forEach(s=>s.active=(runv.length===1&&runv[0]===s));
+    renderSvc();
+    if($('svctag'))$('svctag').textContent=runCount+' / '+SERVICES.length+' RUNNING · live';
+    if($('tasks'))$('tasks').textContent=t.load.procs;
+    if($('running'))$('running').textContent=t.load.running;
+    const cam=t.camera||{};
+    if($('camdev'))$('camdev').textContent=cam.model?('Basler '+cam.model):'—';
+    if($('camip'))$('camip').textContent=cam.ip||'—';
+    const streaming=cam.present&&runv.length>0;
+    if($('camtag')){$('camtag').textContent=streaming?'Streaming':(cam.present?'Idle':'No camera');$('camtag').className='p-tag '+(streaming?'ok':'warn');}
+    if($('cambadge'))$('cambadge').innerHTML='<i></i>'+(streaming?'LIVE FRAMES':(cam.present?'IDLE':'NO CAMERA'));
+  }
+  async function poll(){
+    try{const r=await fetch(AGENT+'/telemetry',{cache:'no-store'});if(!r.ok)throw 0;
+      const t=await r.json();LIVE=true;setLive('live');applyTelemetry(t);}
+    catch(e){LIVE=false;setLive('sim');}
+  }
+  setLive('off');poll();setInterval(poll,1500);
+})();
+</script>
+</body>
+</html>
